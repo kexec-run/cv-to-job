@@ -144,6 +144,7 @@ private/                         # Ignored by Git: real candidate material
 ├── experience.yaml              # Evidence and allowed claims
 ├── preferences.yaml             # Jobs, locations, salary, submission choices
 ├── ats_answers.yaml             # Screening answers, demographics, consent
+├── shared_lines.yaml            # Optional: lines shared by several CVs
 ├── applications.json            # Application records and history
 ├── master_cv/                   # Fuller master CV source
 ├── cv_bases/                    # Reusable role-specific CV sources
@@ -161,6 +162,25 @@ uv run cv-job --config sample/cv-job.yaml validate
 ```
 
 The YAML `workspace` path is relative to the config file; `paths.*` are relative to that workspace. Older attachment references beginning with `private/` remain readable. New attachments should use workspace-relative paths.
+
+## Lines shared by several CVs
+
+Optional. When the same line appears in several CVs, store it once in `private/shared_lines.yaml`:
+
+```yaml
+lines:
+  linux.automation: >-
+    Built Linux automation for repeatable server setup.
+```
+
+End the line in each TeX file with `% shared:linux.automation`. Then:
+
+```bash
+uv run scripts/shared_lines.py          # show CV lines that differ from the shared file
+uv run scripts/shared_lines.py --write  # update the master and bases, and rebuild their PDFs
+```
+
+Nothing is written if a PDF fails to build or a base goes over two pages. Job-specific CVs under `applications/` are not touched. Edit shared lines in the YAML file: `--write` replaces edits made directly to a marked line in a TeX file. Run the validation again after `--write`: if the experience ledger quotes a line you reworded, update its `master_quote` too.
 
 ## Render and review
 
