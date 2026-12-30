@@ -1,6 +1,6 @@
 # Gmail call wrapper
 
-`scripts/gmail-wrapper.cjs` is a small, dependency-free wrapper around the connected Codex Gmail tools. It exposes `search`, `read`, and `batchRead` (one to five IDs). It cannot send, draft, label, or delete mail. Use it only for an authorized task.
+`scripts/gmail-wrapper.cjs` is a small, dependency-free wrapper around the connected Codex Gmail tools. It exposes `search`, `read`, `readAttachment`, and `batchRead` (one to five IDs). Attachment reads are only for a verified attachment from the active message. It cannot send, draft, label, or delete mail. Use it only for an authorized task.
 
 Calls are sequential, with at least two seconds after each completed request. Only explicit rate-limit failures are retried: at most two retries, using an exposed `Retry-After` header (seconds or HTTP date), otherwise 30 seconds then 60 seconds. Authentication, ordinary permission errors, and unrelated failures pass through without retry. Successful empty results are not errors. Failed MCP results remain failed MCP results; thrown errors remain thrown errors.
 

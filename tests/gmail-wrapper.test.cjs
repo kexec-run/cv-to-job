@@ -18,23 +18,25 @@ function setup(responses) {
     if (response instanceof Error) throw response;
     return response;
   };
-  const tools = Object.fromEntries(['search_email_ids', 'read_email', 'batch_read_email']
+  const tools = Object.fromEntries(['search_email_ids', 'read_email', 'read_attachment', 'batch_read_email']
     .map(name => [`mcp__codex_apps__gmail_${name}`, tool]));
   const options = { now: () => time, sleep: async ms => { time += ms; }, timing };
   return { gmail: createGmail(tools, options), calls, timing, tools, options, maxActive: () => maxActive };
 }
 
 test('serializes calls, spaces requests, and exposes only reads', async () => {
-  const fixture = setup([{ ids: [] }, { id: 'one' }, { messages: [] }]);
+  const fixture = setup([{ ids: [] }, { id: 'one' }, { attachment: 'file' }, { messages: [] }]);
   const results = await Promise.all([
     fixture.gmail.search({ query: 'to:candidate@example.test' }),
     fixture.gmail.read({ message_id: 'one' }),
+    fixture.gmail.readAttachment({ message_id: 'one', filename: 'resume.pdf' }),
     fixture.gmail.batchRead({ message_ids: ['one'] }),
   ]);
   assert.deepEqual(results[0], { ids: [] });
-  assert.deepEqual(fixture.calls.map(call => call.time), [0, 2000, 4000]);
+  assert.deepEqual(results[2], { attachment: 'file' });
+  assert.deepEqual(fixture.calls.map(call => call.time), [0, 2000, 4000, 6000]);
   assert.equal(fixture.maxActive(), 1);
-  assert.deepEqual(Object.keys(fixture.gmail), ['search', 'read', 'batchRead']);
+  assert.deepEqual(Object.keys(fixture.gmail), ['search', 'read', 'readAttachment', 'batchRead']);
 });
 
 test('retries explicit MCP rate errors twice, returning the original final error', async () => {

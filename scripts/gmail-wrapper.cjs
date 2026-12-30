@@ -68,6 +68,7 @@ module.exports = function createGmail(tools, {
   return Object.freeze({
     search: args => enqueue('mcp__codex_apps__gmail_search_email_ids', args),
     read: args => enqueue('mcp__codex_apps__gmail_read_email', args),
+    readAttachment: args => enqueue('mcp__codex_apps__gmail_read_attachment', args),
     batchRead: args => {
       if (!Array.isArray(args?.message_ids) || args.message_ids.length < 1 || args.message_ids.length > 5) {
         return Promise.reject(new Error('batchRead requires one to five message IDs'));
